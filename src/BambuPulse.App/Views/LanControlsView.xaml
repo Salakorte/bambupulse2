@@ -1,0 +1,26 @@
+<UserControl x:Class="BambuPulse.App.Views.LanControlsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             DataContextChanged="OnModelChanged" IsVisibleChanged="OnVisibilityChanged">
+    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource Controls}" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Name="Hint" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,10"/>
+            <WrapPanel Name="Actions">
+                <Button Name="PausePrint" Tag="Pause" Content="{DynamicResource PauseAction}" Margin="0,0,8,8" Click="ActionClick"/>
+                <Button Name="ResumePrint" Tag="Resume" Content="{DynamicResource ResumeAction}" Margin="0,0,8,8" Click="ActionClick"/>
+                <Button Name="StopPrint" Tag="Stop" Content="{DynamicResource StopAction}" Foreground="{DynamicResource Warm}" Margin="0,0,8,8" Click="ActionClick"/>
+                <Button Name="Light" Margin="0,0,8,8" Click="ActionClick"/>
+                <ComboBox Name="Speed" SelectedIndex="1" Margin="0,0,8,8" MinWidth="110" AutomationProperties.Name="{DynamicResource PrintSpeed}"
+                          SelectionChanged="OnSpeedChanged">
+                    <ComboBoxItem Content="{DynamicResource SilentSpeed}"/>
+                    <ComboBoxItem Content="{DynamicResource StandardSpeed}"/>
+                    <ComboBoxItem Content="{DynamicResource SportSpeed}"/>
+                    <ComboBoxItem Content="{DynamicResource MaxSpeed}"/>
+                </ComboBox>
+                <Button Name="ApplySpeed" Tag="Speed" Content="{DynamicResource ApplySpeed}" Margin="0,0,0,8" Click="ActionClick"/>
+            </WrapPanel>
+            <TextBlock Name="Feedback" TextWrapping="Wrap" Foreground="{DynamicResource Warm}" AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+    </Border>
+</UserControl>

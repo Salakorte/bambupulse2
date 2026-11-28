@@ -1,0 +1,184 @@
+<Window x:Class="BambuPulse.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:views="clr-namespace:BambuPulse.App.Views"
+        Title="BambuPulse 2.0" Icon="Assets/bambu-printer.ico" Width="1280" Height="875" MinWidth="820" MinHeight="570"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        UseLayoutRounding="True" WindowStyle="None" ResizeMode="CanResize" Background="{DynamicResource Canvas}">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0"
+                            CornerRadius="9" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Grid Background="{DynamicResource Canvas}">
+        <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border x:Name="TitleBar" Grid.ColumnSpan="2" Background="{DynamicResource Rail}"
+                BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="21,0,0,0" VerticalAlignment="Center">
+                    <Border Width="28" Height="28" Background="{DynamicResource Accent}" CornerRadius="8">
+                        <Viewbox Width="18" Height="13">
+                            <Path Data="M 0,8 L 5,8 8,1 12,15 16,5 19,8 24,8"
+                                  Stroke="{DynamicResource AccentInk}" StrokeThickness="2" StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Text="BambuPulse" FontSize="15" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="2.0" Style="{StaticResource MutedText}" FontSize="11" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <DockPanel Grid.Column="1" Margin="28,0,10,0" VerticalAlignment="Center">
+                    <TextBlock DockPanel.Dock="Left" Text="{DynamicResource Fleet}" Style="{StaticResource MutedText}" FontSize="12"/>
+                    <Path DockPanel.Dock="Left" Data="M 1,1 L 4,4 L 1,7" Stroke="{DynamicResource Muted}"
+                          StrokeThickness="1.1" Margin="9,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PageTitle}" FontSize="12"/>
+                </DockPanel>
+                <Border Grid.Column="2" Style="{StaticResource Badge}" Background="{DynamicResource AccentSurface}"
+                        Padding="8,4" Margin="8,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="5" Height="5" Fill="{DynamicResource Accent}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding ModeLabel}" Foreground="{DynamicResource Accent}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Click="MinimizeClick"
+                            ToolTip="{DynamicResource WindowMinimize}" AutomationProperties.Name="{DynamicResource WindowMinimize}">
+                        <Path Data="M 2,7 L 12,7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Button>
+                    <Button x:Name="MaximizeButton" Click="MaximizeClick">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+                                <Setter Property="ToolTip" Value="{DynamicResource WindowMaximize}"/>
+                                <Setter Property="AutomationProperties.Name" Value="{DynamicResource WindowMaximize}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                        <Setter Property="ToolTip" Value="{DynamicResource WindowRestore}"/>
+                                        <Setter Property="AutomationProperties.Name" Value="{DynamicResource WindowRestore}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.2" StrokeLineJoin="Round">
+                            <Path.Style>
+                                <Style TargetType="Path">
+                                    <Setter Property="Data" Value="M 2,2 H 12 V 12 H 2 Z"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                            <Setter Property="Data" Value="M 2,5 H 9 V 12 H 2 Z M 5,5 V 2 H 12 V 9 H 9"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
+                    </Button>
+                    <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" Click="CloseClick"
+                            ToolTip="{DynamicResource WindowClose}" AutomationProperties.Name="{DynamicResource WindowClose}">
+                        <Path Data="M 2,2 L 12,12 M 12,2 L 2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Row="1" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,0">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="{DynamicResource Navigation}" Style="{StaticResource MutedText}" FontSize="11" Margin="12,19,0,8"/>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" IsChecked="{Binding IsDashboard, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Dashboard"
+                                 AutomationProperties.Name="{DynamicResource Dashboard}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Dashboard}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" Margin="0,3,0,0" IsChecked="{Binding IsPrinters, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Printers"
+                                 AutomationProperties.Name="{DynamicResource Printers}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Printers}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" Margin="0,3,0,0" IsChecked="{Binding IsCamera, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Camera"
+                                 AutomationProperties.Name="{DynamicResource Camera}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Camera}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" Margin="0,3,0,0" IsChecked="{Binding IsInventory, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Inventory"
+                                 AutomationProperties.Name="{DynamicResource Inventory}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Inventory}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" Margin="0,3,0,0" IsChecked="{Binding IsHistory, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="History"
+                                 AutomationProperties.Name="{DynamicResource History}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource History}"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" Margin="0,3,0,0" IsChecked="{Binding IsWidgets, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Widgets"
+                                 AutomationProperties.Name="{DynamicResource Widgets}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A9;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Widgets}"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,15">
+                    <Border Background="{DynamicResource Line}" Height="1" Margin="5,0,5,9"/>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Page" IsChecked="{Binding IsSettings, Mode=OneWay}"
+                                 Command="{Binding Navigate}" CommandParameter="Settings"
+                                 AutomationProperties.Name="{DynamicResource Settings}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Width="26"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+                            <AccessText Text="{DynamicResource Settings}"/>
+                        </StackPanel>
+                    </RadioButton>
+
+                </StackPanel>
+                <Border/>
+            </DockPanel>
+        </Border>
+        <DockPanel Grid.Row="1" Grid.Column="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="28,24,28,28" MaxWidth="1500">
+                    <views:DashboardView Visibility="{Binding IsDashboard, Converter={StaticResource VisibleWhen}}"/>
+                    <views:PrintersView Visibility="{Binding IsPrinters, Converter={StaticResource VisibleWhen}}"/>
+                    <views:CameraView Visibility="{Binding IsCamera, Converter={StaticResource VisibleWhen}}"/>
+                    <views:InventoryView Visibility="{Binding IsInventory, Converter={StaticResource VisibleWhen}}"/>
+                    <views:HistoryView Visibility="{Binding IsHistory, Converter={StaticResource VisibleWhen}}"/>
+                    <views:WidgetsView Visibility="{Binding IsWidgets, Converter={StaticResource VisibleWhen}}"/>
+                    <views:SettingsView Visibility="{Binding IsSettings, Converter={StaticResource VisibleWhen}}"/>
+                </Grid>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>

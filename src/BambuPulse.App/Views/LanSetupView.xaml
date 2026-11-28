@@ -1,0 +1,28 @@
+<UserControl x:Class="BambuPulse.App.Views.LanSetupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" IsVisibleChanged="OnVisibilityChanged">
+    <Border Style="{StaticResource Card}" MinWidth="400" Margin="0,0,0,14">
+        <StackPanel>
+            <TextBlock x:Name="FormTitle" Text="{DynamicResource LanSetup}" Style="{StaticResource SectionTitle}"/>
+            <TextBlock x:Name="FormHelp" Text="{DynamicResource LanInfo}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,14"/>
+            <Label Content="{DynamicResource PrinterName}" Target="{Binding ElementName=PrinterName}"/>
+            <TextBox Name="PrinterName" MaxLength="60" Text="P1S"/>
+            <Label Content="{DynamicResource LanAddress}" Target="{Binding ElementName=Address}"/>
+            <TextBox Name="Address" MaxLength="15"/>
+            <Label Content="{DynamicResource Serial}" Target="{Binding ElementName=Serial}"/>
+            <TextBox Name="Serial" MaxLength="32"/>
+            <Label Content="{DynamicResource AccessCode}" Target="{Binding ElementName=AccessCode}"/>
+            <PasswordBox Name="AccessCode" MaxLength="8"/>
+            <CheckBox Name="AllowControls" Margin="0,12,0,6" Content="{DynamicResource AllowControls}"/>
+            <TextBlock Text="{DynamicResource ControlInfo}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+            <WrapPanel Margin="0,14,0,0">
+                <Button Name="ConnectButton" Click="ConnectClick" Content="{DynamicResource ConnectLan}" Margin="0,0,8,8"/>
+                <Button x:Name="CancelEditButton" Content="{DynamicResource Cancel}" Click="CancelEditClick"
+                        Visibility="Collapsed" Margin="0,0,8,8"/>
+                <Button Name="DemoButton" Click="DemoClick" Content="{DynamicResource UseDemo}" Margin="0,0,8,8"/>
+                <Button Name="ForgetButton" Click="ForgetClick" Content="{DynamicResource ForgetLan}" Margin="0,0,0,8"/>
+            </WrapPanel>
+            <TextBlock Name="Feedback" TextWrapping="Wrap" Foreground="{DynamicResource Warm}"/>
+        </StackPanel>
+    </Border>
+</UserControl>

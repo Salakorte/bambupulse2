@@ -1,0 +1,233 @@
+<UserControl x:Class="BambuPulse.App.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:BambuPulse.App.Controls" xmlns:views="clr-namespace:BambuPulse.App.Views">
+    <StackPanel>
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Dashboard}" Style="{StaticResource PageTitle}" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Current.Name}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Badge}" Margin="8,0,0,0" Padding="7,2">
+                        <TextBlock Text="{Binding Current.Model}" Style="{StaticResource MutedText}" FontSize="11"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding ConnectionLabel}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,5,0,0"
+                           Visibility="{Binding ShowConnectionLabel, Converter={StaticResource VisibleWhen}}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Badge}" Padding="9,5"
+                    Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="10,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="6" Height="6" Fill="{DynamicResource StatusGood}" Margin="0,0,7,0"
+                             Visibility="{Binding HasOnlinePrinters, Converter={StaticResource VisibleWhen}}"/>
+                    <TextBlock Text="{Binding FleetCount}" Style="{StaticResource MutedText}" FontSize="12"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.72*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Background="{DynamicResource JobSurface}" BorderBrush="{DynamicResource AccentEdge}">
+                <StackPanel>
+                    <DockPanel>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Margin="6,0,0,0">
+                            <TextBlock Text="{Binding Current.Status}" FontSize="12">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Current.Printing}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                        <TextBlock Text="{DynamicResource PrintJob}" Style="{StaticResource SectionTitle}"/>
+                    </DockPanel>
+                    <Grid Margin="0,9,0,10" MinHeight="160">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="0.72*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                            <TextBlock Text="{Binding Current.Job}" FontWeight="SemiBold" FontSize="26" MaxHeight="72"
+                                       ToolTip="{Binding Current.Job}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Inset}" HorizontalAlignment="Left"
+                                    Visibility="{Binding ShowActiveSlot, Converter={StaticResource VisibleWhen}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="9" Height="9" Fill="{Binding Current.ActiveSlot.Color}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding Current.ActiveSlot.Material}" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </Border>
+                            <local:PartPreview Width="138" Height="80" HorizontalAlignment="Left"
+                                               Visibility="{Binding HasDemoPreview, Converter={StaticResource VisibleWhen}}"
+                                               AutomationProperties.Name="{DynamicResource Preview}"/>
+                        </StackPanel>
+                        <local:PrintProgressVisual Grid.Column="1" MaxWidth="156" Height="156"
+                                                   AnimatePrint="{Binding AnimatePrint}" ForceMotion="{Binding ForcePrintMotion}"
+                                                   BuildFraction="{Binding Current.BuildFraction, FallbackValue=0}"/>
+                    </Grid>
+                    <Border BorderBrush="{DynamicResource AccentEdge}" BorderThickness="0,1,0,0" Padding="0,13,0,0">
+                    <UniformGrid Columns="3">
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="{DynamicResource Remaining}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Current.Remaining}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,6,0">
+                            <TextBlock Text="{DynamicResource EstimatedFinish}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Current.Finish}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Layers}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Current.Layer}" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </UniformGrid>
+                    </Border>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Temperatures}" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                    <ItemsControl ItemsSource="{Binding Current.Temperatures}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Line}"
+                                        BorderThickness="1" CornerRadius="10" Margin="0,0,0,8" Padding="12,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="32" Height="32" Background="{DynamicResource Hover}" CornerRadius="9"
+                                                VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Muted}"
+                                                       FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource MutedText}"/>
+                                            <TextBlock Text="{Binding Actual}" FontSize="27" FontWeight="SemiBold" Margin="0,0,0,1">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding BrushKey}" Value="Warm">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Warm}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding BrushKey}" Value="Cool">
+                                                                <Setter Property="Foreground" Value="{DynamicResource Cool}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Target}" Style="{StaticResource MutedText}" FontSize="12"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.72*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Trend}" Style="{StaticResource SectionTitle}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding HasTrend, Converter={StaticResource VisibleWhen}}">
+                            <RadioButton GroupName="ChartRange" Content="{DynamicResource Range5}" Padding="8,4" MinHeight="30"
+                                         Command="{Binding SetRange}" CommandParameter="5" IsChecked="{Binding Range5, Mode=OneWay}"/>
+                            <RadioButton GroupName="ChartRange" Content="{DynamicResource Range15}" Padding="8,4" MinHeight="30"
+                                         Command="{Binding SetRange}" CommandParameter="15" IsChecked="{Binding Range15, Mode=OneWay}"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Grid Margin="0,12,0,0">
+                        <TextBlock Text="{DynamicResource NoTrend}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasTrend}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel Visibility="{Binding HasTrend, Converter={StaticResource VisibleWhen}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Rectangle Width="12" Height="2" Fill="{DynamicResource Warm}" Margin="0,0,6,0"/>
+                                <TextBlock Text="{DynamicResource Nozzle}" Style="{StaticResource MutedText}" Margin="0,0,14,0"/>
+                                <Rectangle Width="12" Height="2" Fill="{DynamicResource Cool}" Margin="0,0,6,0"/>
+                                <TextBlock Text="{DynamicResource Bed}" Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                            <local:TemperatureChart Height="153" Margin="0,8,0,0"
+                                    Samples="{Binding Current.Snapshot.Trend}" Minutes="{Binding ChartMinutes}"
+                                    Warm="{DynamicResource Warm}" Cool="{DynamicResource Cool}"
+                                    GridLine="{DynamicResource Line}" LabelBrush="{DynamicResource Muted}"
+                                    AutomationProperties.Name="{DynamicResource Trend}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Current.SlotCount}" Style="{StaticResource MutedText}"
+                                   Visibility="{Binding HasAms, Converter={StaticResource VisibleWhen}}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        <TextBlock Text="AMS" Style="{StaticResource SectionTitle}"/>
+                    </DockPanel>
+                    <TextBlock Margin="0,3,0,10">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+                                <Setter Property="Text" Value="{DynamicResource NoAms}"/>
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasAms}" Value="True"><Setter Property="Text" Value="{DynamicResource Spools}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Current.Slots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid MinHeight="39">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Width="25" Height="25" HorizontalAlignment="Left">
+                                        <Ellipse Fill="{Binding Color}" Stroke="{DynamicResource Line}" StrokeThickness="2"/>
+                                        <Ellipse Width="8" Height="8" Fill="{DynamicResource Inset}" Stroke="{DynamicResource Line}"/>
+                                    </Grid>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Material}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource MutedText}" FontSize="11"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Remaining}" HorizontalAlignment="Right" FontSize="13"/>
+                                        <TextBlock Text="{DynamicResource Active}" Foreground="{DynamicResource Accent}" FontSize="11"
+                                                   Visibility="{Binding Active, Converter={StaticResource VisibleWhen}}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+    <views:LanControlsView Visibility="{Binding IsLan, Converter={StaticResource VisibleWhen}}"/>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,51 @@
+<UserControl x:Class="BambuPulse.App.Views.PrintersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:BambuPulse.App.Views" IsVisibleChanged="OnVisibilityChanged">
+    <StackPanel>
+        <TextBlock Text="{DynamicResource Printers}" Style="{StaticResource PageTitle}" Margin="0"/>
+        <TextBlock Text="{DynamicResource PrintersInfo}" Style="{StaticResource MutedText}" Margin="0,4,0,20"/>
+        <Button Content="{DynamicResource LanSetup}" Command="{Binding Navigate}" CommandParameter="Settings"
+                Visibility="{Binding HasWorkspace, Converter={StaticResource VisibleWhen}}"
+                HorizontalAlignment="Left" Margin="0,0,0,12"/>
+        <Border x:Name="SavedProfileRow" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,0,0,12" Padding="13">
+            <DockPanel>
+                <Button x:Name="EditSavedPrinter" DockPanel.Dock="Right" Content="{DynamicResource Edit}" Click="EditClick"
+                        AutomationProperties.Name="{DynamicResource EditPrinter}" Margin="12,0,0,0"/>
+                <StackPanel>
+                    <TextBlock x:Name="SavedProfileName" FontWeight="SemiBold" FontSize="16"/>
+                    <TextBlock Text="{DynamicResource SavedPrinter}" Style="{StaticResource MutedText}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Printers}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Button Grid.Column="1" Margin="8,0,0,0" Content="{DynamicResource Edit}" Click="EditClick"
+                                AutomationProperties.Name="{DynamicResource EditPrinter}" Tag="{Binding Id}"
+                                Visibility="{Binding DataContext.IsLan, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleWhen}}"/>
+                        <Button HorizontalContentAlignment="Stretch" Padding="16,13"
+                            AutomationProperties.Name="{Binding Name}"
+                            Command="{Binding DataContext.SelectPrinter, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding Id}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets"
+                                       Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="18,0,0,0"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Model}" Style="{StaticResource MutedText}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="EditFeedback" Style="{StaticResource MutedText}" Foreground="{DynamicResource Accent}"
+                   AutomationProperties.LiveSetting="Polite" Margin="0,0,0,8"/>
+        <views:LanSetupView x:Name="PrinterEditor" Visibility="Collapsed"/>
+    </StackPanel>
+</UserControl>

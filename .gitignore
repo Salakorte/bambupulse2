@@ -1,0 +1,36 @@
+# .NET build and local test output
+bin/
+obj/
+artifacts/
+publish/
+.dotnet-local/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Per-user printer, inventory and application data
+settings.json
+preferences.json
+preferences.json.*.tmp
+lan-profile.json
+lan-profile.json.*
+filament-library.json
+widgets.json
+widgets.json.*.tmp
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+
+# Credentials and local exports
+.env
+.env.*
+secrets.*
+*.pfx
+*.p12
+*.key
+*.pem
+bambupulse-spools.json
+bambupulse-history.csv
